@@ -373,6 +373,11 @@ class MagicP2PTunnel:
     async def close(self) -> None:
         """Close the camera transport."""
         self._writer.close()
-        with suppress(OSError):
+        try:
             async with asyncio.timeout(CONNECT_TIMEOUT):
                 await self._writer.wait_closed()
+        except TimeoutError:
+            # A peer that stopped reading keeps unsent bytes, and the socket, alive.
+            self._writer.transport.abort()
+        except OSError:
+            pass

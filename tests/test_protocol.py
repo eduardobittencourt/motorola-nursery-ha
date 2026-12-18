@@ -421,6 +421,7 @@ async def test_close_does_not_wait_forever_for_a_dead_camera(
     async with asyncio.timeout(1):
         await tunnel.close()
     writer.close.assert_called_once()
+    writer.transport.abort.assert_called_once()
 
 
 @pytest.mark.parametrize(
